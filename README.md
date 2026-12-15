@@ -21,7 +21,8 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ## How to play
 
 - Compare the left and right plates and click or tap any difference in either one.
-- A wrong click costs time and points; a hint reveals one still-unfound difference for a moment.
+- Keyboard only: arrow keys move the aiming reticle, `Tab` swaps plates, `Enter` / `Space` picks; `Shift` + arrows nudge slowly.
+- A wrong pick costs time and points; a hint reveals one still-unfound difference for a moment.
 - Clear the plate before the timer runs out to earn a star rating and move to the next plate.
 - Keys: `H` hint, `P` / `Esc` pause, `M` sound, `Tab` / `Enter` for menus.
 

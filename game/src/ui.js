@@ -144,13 +144,14 @@ export function createView(handlers) {
   function buildPanel(container, key, scene, meta) {
     const changed = key === 'b' ? new Set(scene.diffs.map((diff) => diff.id)) : new Set();
     // Everything is plain inline SVG markup; no namespace constants or external references.
-    container.innerHTML = `<svg class="scene" viewBox="0 0 ${VIEW.width} ${VIEW.height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${meta.title}, Plate ${key.toUpperCase()}">${scene.renderScene(key, changed)}<g class="layer-markers" pointer-events="none"></g><g class="layer-hint" pointer-events="none"></g><g class="layer-fx" pointer-events="none"></g></svg>`;
+    container.innerHTML = `<svg class="scene" viewBox="0 0 ${VIEW.width} ${VIEW.height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${meta.title}, Plate ${key.toUpperCase()}">${scene.renderScene(key, changed)}<g class="layer-markers" pointer-events="none"></g><g class="layer-hint" pointer-events="none"></g><g class="layer-reticle" pointer-events="none"></g><g class="layer-fx" pointer-events="none"></g></svg>`;
     const svg = container.querySelector('svg.scene');
 
     const layers = {
       svg,
       markers: svg.querySelector('.layer-markers'),
       hint: svg.querySelector('.layer-hint'),
+      reticle: svg.querySelector('.layer-reticle'),
       fx: svg.querySelector('.layer-fx'),
     };
 
@@ -161,6 +162,7 @@ export function createView(handlers) {
       const ctm = svg.getScreenCTM();
       if (!ctm) return;
       const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse());
+      handlers.onPanelPointer?.(key);
       handlers.onPick(key, point.x, point.y);
     });
 
@@ -279,6 +281,18 @@ export function createView(handlers) {
 
       const hinted = state.hintId ? session.diffs.find((diff) => diff.id === state.hintId) : null;
       syncHint(hinted ?? null);
+    },
+    /** Show the keyboard aiming reticle on one panel, or hide it when panelKey is null. */
+    showReticle(panelKey, x, y) {
+      const markup = panelKey === null
+        ? ''
+        : `<g class="reticle" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
+            <circle class="reticle-ring" r="22"/>
+            <path class="reticle-cross" d="M -32 0 H -10 M 10 0 H 32 M 0 -32 V -10 M 0 10 V 32"/>
+            <circle class="reticle-dot" r="3.2"/>
+          </g>`;
+      if (panels.a) panels.a.reticle.innerHTML = panelKey === 'a' ? markup : '';
+      if (panels.b) panels.b.reticle.innerHTML = panelKey === 'b' ? markup : '';
     },
     /** Pop a found marker onto both panels. */
     addFoundMarker(diff) {

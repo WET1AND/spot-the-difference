@@ -2,7 +2,7 @@
 // A single requestAnimationFrame loop advances the clock while a plate is being played; the
 // view layer paints whatever the session exposes.
 
-import { PLATES, STORAGE, TIMING } from './config.js';
+import { PLATES, STORAGE, TIMING, VIEW } from './config.js';
 import { createAudio } from './audio.js';
 import { createSession } from './game.js';
 import { getScene } from './scenes/index.js';
@@ -39,6 +39,7 @@ function createApp() {
   let celebrateUntil = 0;
   let celebrateTimer = null;
   let staging = false;
+  let reticle = { active: false, panel: 'a', x: VIEW.width / 2, y: VIEW.height / 2 };
   let lastFrame = performance.now();
 
   const view = createView({
@@ -54,7 +55,14 @@ function createApp() {
     onPlayAgain,
     onQuit,
     onToggleSound,
+    onPanelPointer: hideReticle,
   });
+
+  function hideReticle() {
+    if (!reticle.active) return;
+    reticle.active = false;
+    view.showReticle(null, 0, 0);
+  }
 
   /** Sum the finished plates so far, optionally including one more result. */
   function summarizeRun(extraIndex = -1, extra = null) {
@@ -91,6 +99,7 @@ function createApp() {
     plateIndex = index;
     const meta = PLATES[index];
     const scene = getScene(meta.id);
+    reticle = { active: false, panel: 'a', x: VIEW.width / 2, y: VIEW.height / 2 };
     view.hideOverlay();
     view.hideTitle();
     view.loadPlate(meta, scene);
@@ -336,6 +345,34 @@ function createApp() {
         onPause();
         return;
       }
+    }
+    if (state === 'playing' && (key === 'arrowup' || key === 'arrowdown' || key === 'arrowleft' || key === 'arrowright')) {
+      event.preventDefault();
+      if (!reticle.active) {
+        reticle.active = true;
+        reticle.panel = 'a';
+        reticle.x = VIEW.width / 2;
+        reticle.y = VIEW.height / 2;
+      }
+      const step = event.shiftKey ? 8 : 22;
+      if (key === 'arrowleft') reticle.x = Math.max(0, reticle.x - step);
+      if (key === 'arrowright') reticle.x = Math.min(VIEW.width, reticle.x + step);
+      if (key === 'arrowup') reticle.y = Math.max(0, reticle.y - step);
+      if (key === 'arrowdown') reticle.y = Math.min(VIEW.height, reticle.y + step);
+      view.showReticle(reticle.panel, reticle.x, reticle.y);
+      return;
+    }
+    if (state === 'playing' && reticle.active && key === 'tab') {
+      event.preventDefault();
+      reticle.panel = reticle.panel === 'a' ? 'b' : 'a';
+      view.showReticle(reticle.panel, reticle.x, reticle.y);
+      view.announce(`Aiming on Plate ${reticle.panel.toUpperCase()}. Press Enter to check, Tab to switch plates.`);
+      return;
+    }
+    if (state === 'playing' && reticle.active && (key === 'enter' || key === ' ')) {
+      event.preventDefault();
+      handlePick(reticle.panel, reticle.x, reticle.y);
+      return;
     }
     if (state === 'title' && (key === 'enter' || key === ' ') && (document.activeElement === document.body || document.activeElement === null)) {
       event.preventDefault();

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen — The Difference Atlas</title>
+<meta name="description" content="Lumen: an original spot-the-difference game. Three illustrated procedural plates, a race against the clock, hints, stars and synthesized sound.">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app" class="app" data-state="title">
+
+  <header class="hud" id="hud">
+    <div class="brand" aria-label="Lumen, the Difference Atlas">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="38" height="38">
+          <circle cx="15" cy="20" r="10" fill="#ffd166"/>
+          <circle cx="25" cy="20" r="10" fill="none" stroke="#ee6c5f" stroke-width="3"/>
+          <circle cx="15" cy="20" r="3" fill="#17142e"/>
+          <path d="M15 6 v4 M15 30 v4 M1 20 h4 M25 6 v3" stroke="#fff3d6" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Lumen</span>
+        <span class="brand-sub">The Difference Atlas</span>
+      </span>
+    </div>
+
+    <div class="plate-heading">
+      <span class="plate-kicker" id="plateKicker">Plate I of III</span>
+      <h1 class="plate-title" id="plateTitle">Harbor of Lanterns</h1>
+    </div>
+
+    <div class="hud-right">
+      <div class="timer" id="timer" role="timer" aria-label="Time remaining">
+        <span class="timer-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9 v4 l2.6 2"/>
+            <path d="M9 2.5 h6 M12 2.5 v2.5"/>
+          </svg>
+        </span>
+        <span class="timer-body">
+          <span class="timer-text" id="timerText">01:30</span>
+          <span class="timer-track"><span class="timer-fill" id="timerFill"></span></span>
+        </span>
+      </div>
+      <div class="counter" id="counter">
+        <div class="counter-big"><span id="remainCount">6</span><small>remaining</small></div>
+        <div class="counter-sub"><span id="foundCount">0</span> of <span id="totalCount">6</span> found</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="stage-note">
+      <span class="note-left">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/>
+        </svg>
+        Spot the differences between the two plates — click or tap either one.
+      </span>
+      <span class="note-right"><kbd>H</kbd> Hint &nbsp;<kbd>P</kbd> Pause &nbsp;<kbd>M</kbd> Sound</span>
+    </div>
+
+    <div class="play-area" id="playArea">
+      <section class="panel-wrap" id="wrapA" aria-label="Plate A">
+        <div class="panel" id="panelA" data-panel="a"></div>
+        <span class="panel-tag" aria-hidden="true">A</span>
+      </section>
+      <div class="center-ornament" aria-hidden="true">
+        <svg viewBox="0 0 36 96" width="26" height="72" fill="none">
+          <path d="M18 4 V36 M18 60 V92" stroke="rgba(247,240,223,.35)" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M18 48 l10 -10 l-10 -10 l-10 10 Z" stroke="#ffd166" stroke-width="2" fill="rgba(255,209,102,.14)"/>
+          <circle cx="18" cy="48" r="2.4" fill="#ffd166"/>
+        </svg>
+      </div>
+      <section class="panel-wrap" id="wrapB" aria-label="Plate B">
+        <div class="panel" id="panelB" data-panel="b"></div>
+        <span class="panel-tag" aria-hidden="true">B</span>
+      </section>
+    </div>
+
+    <div class="controls">
+      <div class="pips" id="pips" aria-label="Found differences progress"></div>
+      <div class="control-buttons">
+        <button class="btn btn-hint" id="hintBtn" type="button" data-action="hint" aria-label="Use a hint">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 l2 5.4 L19.5 10 l-5.5 1.6 L12 17 l-2 -5.4 L4.5 10 L10 8.4 Z"/>
+            <path d="M19 17 v4 M17 19 h4"/>
+          </svg>
+          <span class="btn-label">Hint</span>
+          <span class="hint-count" id="hintCount">3</span>
+          <kbd>H</kbd>
+        </button>
+        <button class="btn btn-quiet" id="soundBtn" type="button" data-action="sound" aria-label="Toggle sound" aria-pressed="true">
+          <span class="icon-sound-on" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 9.5 h3.5 L12 5.5 v13 L7.5 14.5 H4 Z"/>
+              <path d="M15.5 9 q2.4 3 0 6 M18.2 6.6 q4.4 5.4 0 10.8"/>
+            </svg>
+          </span>
+          <span class="icon-sound-off" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 9.5 h3.5 L12 5.5 v13 L7.5 14.5 H4 Z"/>
+              <path d="M16 9.5 l5 5 M21 9.5 l-5 5"/>
+            </svg>
+          </span>
+          <span class="btn-label">Sound</span>
+          <kbd>M</kbd>
+        </button>
+        <button class="btn btn-quiet" id="pauseBtn" type="button" data-action="pause" aria-label="Pause game">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M9 5 v14 M15 5 v14"/>
+          </svg>
+          <span class="btn-label">Pause</span>
+          <kbd>P</kbd>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <section class="title-screen" id="titleScreen" aria-labelledby="titleHeading">
+    <div class="title-inner">
+      <div class="title-top">
+        <div class="title-emblem" aria-hidden="true">
+          <svg viewBox="0 0 240 66" width="200" height="55" fill="none">
+            <path d="M0 44 Q60 20 120 40 Q180 60 240 34" stroke="rgba(255,209,102,.45)" stroke-width="1.6"/>
+            <g transform="translate(60 0)">
+              <path d="M0 12 v16" stroke="#ffd166" stroke-width="2"/>
+              <rect x="-11" y="28" width="22" height="26" rx="8" fill="#ffd166" stroke="#17142e" stroke-width="2.4"/>
+              <rect x="-6" y="23" width="12" height="5" rx="1.6" fill="#17142e"/>
+              <path d="M-6 38 Q0 42 6 38" stroke="rgba(23,20,46,.4)" stroke-width="1.6" fill="none"/>
+            </g>
+            <g transform="translate(180 2)">
+              <path d="M0 12 v16" stroke="#ee6c5f" stroke-width="2"/>
+              <rect x="-11" y="28" width="22" height="26" rx="8" fill="#ee6c5f" stroke="#17142e" stroke-width="2.4"/>
+              <rect x="-6" y="23" width="12" height="5" rx="1.6" fill="#17142e"/>
+              <path d="M-6 38 Q0 42 6 38" stroke="rgba(23,20,46,.4)" stroke-width="1.6" fill="none"/>
+            </g>
+            <path d="M118 16 l2.2 6 6 2.2 -6 2.2 -2.2 6 -2.2 -6 -6 -2.2 6 -2.2 Z" fill="#fff3d6" opacity=".9"/>
+            <path d="M126 44 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6 Z" fill="#7fe3ff" opacity=".8"/>
+          </svg>
+        </div>
+        <p class="title-kicker">A Spot-the-Difference Atlas</p>
+        <h1 class="title-main" id="titleHeading">Lumen</h1>
+        <p class="title-lead">Three illustrated plates. Twenty-four tiny betrayals. One keen eye.</p>
+        <p class="title-copy">Compare each pair of hand-drawn scenes, click or tap every difference before the clock dims, and spend your hints wisely.</p>
+      </div>
+      <div class="title-plates" id="titlePlates"></div>
+      <div class="title-actions">
+        <button class="btn btn-primary btn-xl" id="startBtn" type="button" data-action="start">
+          Begin the Expedition
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 h15 M13 6 l6 6 -6 6"/></svg>
+        </button>
+        <p class="title-best" id="bestLine" hidden>Best expedition score: <strong id="bestScore">0</strong></p>
+      </div>
+      <div class="title-how">
+        <div class="how-step">
+          <span class="how-num">1</span>
+          <div><strong>Compare</strong><span>Study both plates side by side. Every difference is visible — nothing hides outside the frame.</span></div>
+        </div>
+        <div class="how-step">
+          <span class="how-num">2</span>
+          <div><strong>Click or tap</strong><span>Spot it in either panel. A wrong click costs time and points.</span></div>
+        </div>
+        <div class="how-step">
+          <span class="how-num">3</span>
+          <div><strong>Beat the clock</strong><span>Find them all to earn stars, then move on to a harder plate.</span></div>
+        </div>
+      </div>
+      <p class="title-keys"><kbd>H</kbd> Hint <span>·</span> <kbd>P</kbd> Pause <span>·</span> <kbd>M</kbd> Sound <span>·</span> <kbd>Tab</kbd> / <kbd>Enter</kbd> Menus</p>
+    </div>
+  </section>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="overlay-card" id="overlayCard" role="dialog" aria-modal="true" aria-labelledby="overlayTitle"></div>
+  </div>
+
+  <p id="live" class="sr-only" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
